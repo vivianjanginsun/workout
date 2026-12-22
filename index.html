@@ -285,7 +285,7 @@ form.f{display:grid;gap:16px;margin-top:14px}
   .cal .act{box-shadow:inset 0 0 0 2.5px var(--ink);color:var(--ink)}
   .cal .Push.act,.cal .Pull.act{box-shadow:inset 0 0 0 2.5px var(--ink)}
   .cal .lift{background:var(--ink);color:var(--bg)}
-  .cal .istoday{outline:2px dashed var(--blue2);outline-offset:2px}
+  .cal .istoday{outline:2.5px dashed var(--ink);outline-offset:2px}
   .cal .adots{display:flex;gap:2px;position:absolute;bottom:6px;left:50%;transform:translateX(-50%)}.cal .adot{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px var(--bg)}
   .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:10px 0 4px}.legend b{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
   .day{border-top:1px solid var(--line);padding:14px 0}
@@ -1146,7 +1146,7 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612222055';
+const BUILD='202612222056';
 (function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
