@@ -1145,5 +1145,10 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 })();
 }
 </script>
+<script>
+const BUILD='202612222055';
+(function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}busy=false}
+addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+</script>
 </body>
 </html>
