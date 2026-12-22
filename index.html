@@ -115,7 +115,7 @@ body.demo .demobar{display:block;position:sticky;top:0;z-index:50;background:var
 .brkl li.none{color:var(--mute);font-size:14px;border:0}
 .cal .inbrk{justify-content:flex-start;padding-top:5px}
 .cal .c.brk{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 16%,var(--card)) 0 5px,var(--card) 5px 10px);color:var(--ink);justify-content:flex-start;padding-top:5px}
-.cal .brkbar{position:absolute;left:0;bottom:4px;z-index:2;width:calc(var(--n)*100% + (var(--n) - 1)*5px);box-sizing:border-box;padding:2px 6px;border-radius:7px;background:var(--ink);color:var(--bg);font:600 10px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;pointer-events:none}
+.cal .brkbar{position:absolute;left:0;bottom:4px;z-index:2;width:calc(var(--n)*100% + (var(--n) - 1)*5px);box-sizing:border-box;padding:2px 6px;border-radius:7px;background:var(--ink);color:var(--bg);font:600 10px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;min-height:16px;pointer-events:none}
 .brksw{background:var(--ink)!important}
 
 #cal{touch-action:pan-y;will-change:transform}
@@ -769,10 +769,12 @@ function renderHistory(){
   const [cy,cm]=calM.split('-').map(Number), first=new Date(cy,cm-1,1), nd=new Date(cy,cm,0).getDate();
   const off=first.getDay(); let cnt=0, seenL=false; const seenA=new Set();
   const cells=['S','M','T','W','T','F','S'].map(w=>`<span class="wd">${w}</span>`);
+  const lblAt=new Map();
   const brkBar=(k,n,br)=>{const col=(off+n-1)%7,prevK=n>1?`${calM}-${pad(n-1)}`:null;
     if(col!==0&&n>1&&inBrk(prevK)===br)return '';
     let len=1;while(col+len<7&&n+len<=nd){const kk=`${calM}-${pad(n+len)}`;if(inBrk(kk)!==br)break;len++}
-    return `<span class="brkbar" style="--n:${len}">${esc(brkTxt(br))}</span>`};
+    if(!lblAt.has(br)){let best=0,bl=0;for(let m=1;m<=nd;m++){const mk=`${calM}-${pad(m)}`;if(inBrk(mk)!==br)continue;const c=(off+m-1)%7;if(c!==0&&m>1&&inBrk(`${calM}-${pad(m-1)}`)===br)continue;let L=1;while(c+L<7&&m+L<=nd&&inBrk(`${calM}-${pad(m+L)}`)===br)L++;if(L>bl){bl=L;best=m}}lblAt.set(br,best)}
+    return `<span class="brkbar" style="--n:${len}">${lblAt.get(br)===n?esc(brkTxt(br)):''}</span>`};
   for(let i=0;i<off;i++)cells.push('<span class="c blank"></span>');
   for(let n=1;n<=nd;n++){const k=`${calM}-${pad(n)}`, ents=map[k]||[];
     const lift=ents.some(([x,e])=>x&&!e.marker), act=ents.some(([x])=>!x), t=lift?dayType(k):null;
