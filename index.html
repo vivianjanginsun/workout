@@ -985,17 +985,24 @@ const baseOf=id=>id==='danunar'?'':`people/${id}/`;
 const nameOf=id=>(people.find(p=>p.id===id)||(id==='danunar'?ME_DEFAULT:null))?.name||'Someone';
 function lastDayAgo(d){if(!d)return'not yet';const n=Math.round((pd(today())-pd(d))/864e5);return n<=0?'today':`${n} day${n===1?'':'s'} ago`}
 function myLast(){const ds=ex.flatMap(x=>real(x).map(e=>e.d)).concat(acts.map(a=>a.d)).filter(d=>d&&d<=today());return ds.sort().pop()||null}
+function myLastWhat(d){if(!d)return null;const parts=[];
+  const lifts=ex.filter(x=>x.mode!=='cardio'&&real(x).some(e=>e.d===d));
+  if(lifts.length){const t=dayType(d);parts.push(t==='Push'?'push day 💪':t==='Pull'?'pull day 💪':lifts.some(x=>x.group==='Legs')?'leg day 🦵':'abs day 🔥')}
+  for(const x of ex.filter(x=>x.mode==='cardio'))for(const e of real(x).filter(e=>e.d===d)){const c=e.c||{};parts.push(/run/i.test(x.name)?(c.km?`ran ${c.km} km 🏃`:'a run 🏃'):`${x.name.toLowerCase()} 🚶‍♀️`)}
+  const AE={Climbing:'climbing 🧗',Pilates:'Pilates 🧘',Tennis:'tennis 🎾'};
+  for(const a of acts.filter(a=>a.d===d))parts.push(AE[a.type]||`${a.type.toLowerCase()} ✨`);
+  return [...new Set(parts)].slice(0,2).join(' + ')||null}
 function renderPeople(){
   $('#who').textContent=nameOf(pid);$('#tday').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   document.documentElement.dataset.p=pid;
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.documentElement).getPropertyValue('--hbg').trim()||'#ff4f8b';
   const all=people.length?people:[ME_DEFAULT];$('#pdots').innerHTML=all.length>1?all.map(p=>`<i class="${p.id===pid?'on':''}"></i>`).join(''):'';
   const others=people.filter(p=>p.id!==pid);
-  $('#crew').innerHTML=others.map(p=>{const n=p.last?Math.round((pd(today())-pd(p.last))/864e5):null;return `<button type="button" data-pp="${esc(p.id)}" class="${n===0?'hot':''}"><b>${esc(p.name)}</b> · ${esc(lastDayAgo(p.last))}</button>`}).join('');
+  $('#crew').innerHTML=others.map(p=>{const n=p.last?Math.round((pd(today())-pd(p.last))/864e5):null;return `<button type="button" data-pp="${esc(p.id)}" class="${n===0?'hot':''}"><b>${esc(p.name)}</b> · ${esc(p.last?(p.lastWhat||'worked out'):'not yet')}</button>`}).join('');
   $('#plist').innerHTML=(people.length?people:[ME_DEFAULT]).map(p=>`<div class="prow${p.id===pid?' cur':''}"><button type="button" class="pick" data-pp="${esc(p.id)}" aria-current="${p.id===pid}"><b>${esc(p.name)}</b><span>${esc(lastDayAgo(p.last))}</span></button><button type="button" class="x" data-pren="${esc(p.id)}">Rename</button></div>`).join('');
 }
-async function savePerson(p){if(!db)return;try{await db.doc('people/'+p.id).set({name:p.name,order:p.order??0,last:p.last||null,...(p.bu?{bu:p.bu}:{})})}catch(err){toast('Couldn’t save: '+(err.message||err))}}
-function syncLast(){if(!loaded)return;const me=people.find(p=>p.id===pid);if(!me)return;const l=myLast();if(l&&l!==me.last){me.last=l;savePerson(me);renderPeople()}}
+async function savePerson(p){if(!db)return;try{await db.doc('people/'+p.id).set({name:p.name,order:p.order??0,last:p.last||null,...(p.lastWhat?{lastWhat:p.lastWhat}:{}),...(p.bu?{bu:p.bu}:{})})}catch(err){toast('Couldn’t save: '+(err.message||err))}}
+function syncLast(){if(!loaded)return;const me=people.find(p=>p.id===pid);if(!me)return;const l=myLast(),w=myLastWhat(l);if(l&&(l!==me.last||w!==me.lastWhat)){me.last=l;me.lastWhat=w||undefined;savePerson(me);renderPeople()}}
 function switchTo(id){
   if(id===pid){$('#pdlg').close();return}
   pid=id;try{localStorage.setItem('pid',id)}catch{}
@@ -1053,7 +1060,7 @@ function memDb(seed){const store=new Map(Object.entries(seed)),subs=new Set();
     doc:p=>({set:async v=>{store.set(p,JSON.parse(JSON.stringify(v)));fire(colOf(p))},delete:async()=>{store.delete(p);fire(colOf(p))}})}}
 function demoSeed(){const out={},T=new Date(),D=n=>{const d=new Date(T);d.setDate(d.getDate()-n);return ymd(d)};let n=0;const id=()=>'d'+(n++);
   const put=(p,v)=>out[p]=v;
-  put('people/danunar',{name:'Nunar',order:0,last:D(1)});put('people/ginger',{name:'Ginger',order:1,last:D(3)});put('people/jjoglie',{name:'Jjoglie',order:2,last:D(9)});
+  put('people/danunar',{name:'Nunar',order:0,last:D(1)});put('people/ginger',{name:'Ginger',order:1,last:D(3),lastWhat:'incline walk 🚶‍♀️'});put('people/jjoglie',{name:'Jjoglie',order:2,last:D(9),lastWhat:'ran 5 km 🏃'});
   const days=[];for(let i=70;i>=1;i-=3+(i%2))days.push(i);
   const lift=(base,key,name,group,mode,fn,extra={})=>put(base+'exercises/'+key,{name,group,mode,archived:false,notes:[],...extra,entries:days.map((d,i)=>({id:id(),d:D(d),...fn(i,days.length)})).filter(e=>e.reps||e.c).reverse()});
   lift('','squats','Squats','Legs','weight',(i,N)=>({w:30+Math.round(i/N*20/2.5)*2.5,u:'kg',reps:[10,10,i%4?10:8],v:'leg press'}));
