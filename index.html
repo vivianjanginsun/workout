@@ -148,9 +148,9 @@ header{touch-action:pan-y;user-select:none;-webkit-user-select:none}header img{-
 @keyframes sl{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes sr{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
 .crew{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .crew button{min-height:38px;padding:0 13px;border-radius:99px;background:color-mix(in srgb,var(--hfg) 14%,transparent);color:var(--hfg);font:500 15.5px Inter,sans-serif}
-.crew button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;border-radius:16px;padding:7px 14px;gap:1px;line-height:1.25}
-.crew .cw1{font-size:13.5px;opacity:.9}.crew .cw1 b{font-size:16px;opacity:1}
-.crew .cw2{font-size:16px;font-weight:600}
+.crew button{display:flex;align-items:center;max-width:100%;white-space:nowrap;font-size:15px;min-width:0}
+.crew .cw2{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.crew .cwb{flex:none;margin-left:7px;padding:2px 7px;border-radius:99px;background:#22142a;color:#ffd84d;font:700 11.5px/1.3 Inter,sans-serif}
 .crew button b{font-weight:700}
 .crew button.hot{background:var(--hot);color:#22142a}
 .quip{margin:6px 0 0;font:500 17px/1.3 Fredoka,sans-serif;opacity:.95}
@@ -1007,7 +1007,7 @@ function renderPeople(){
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.documentElement).getPropertyValue('--hbg').trim()||'#ff4f8b';
   const all=people.length?people:[ME_DEFAULT];$('#pdots').innerHTML=all.length>1?all.map(p=>`<i class="${p.id===pid?'on':''}"></i>`).join(''):'';
   const others=people.filter(p=>p.id!==pid);
-  $('#crew').innerHTML=others.map(p=>{const n=p.last?Math.round((pd(today())-pd(p.last))/864e5):null;return `<button type="button" data-pp="${esc(p.id)}" class="${n===0?'hot':''}"><span class="cw1"><b>${esc(p.name)}</b> · ${p.last?lastDayAgo(p.last):'not yet'}</span>${p.last?`<span class="cw2">${esc(cap(p.lastWhat||'worked out'))}</span>`:''}</button>`}).join('');
+  $('#crew').innerHTML=others.map(p=>{const n=p.last?Math.round((pd(today())-pd(p.last))/864e5):null;return `<button type="button" data-pp="${esc(p.id)}" class="${n===0?'hot':''}"><b>${esc(p.name)}</b>${p.last?`<span class="cw2">&nbsp;· ${esc(cap(p.lastWhat||'worked out'))}</span><span class="cwb">${n<=0?'today':n+'d'}</span>`:`<span class="cw2">&nbsp;·</span><span class="cwb">not yet</span>`}</button>`}).join('');
   $('#plist').innerHTML=(people.length?people:[ME_DEFAULT]).map(p=>`<div class="prow${p.id===pid?' cur':''}"><button type="button" class="pick" data-pp="${esc(p.id)}" aria-current="${p.id===pid}"><b>${esc(p.name)}</b><span>${esc(lastDayAgo(p.last))}</span></button><button type="button" class="x" data-pren="${esc(p.id)}">Rename</button></div>`).join('');
 }
 async function savePerson(p){if(!db)return;try{await db.doc('people/'+p.id).set({name:p.name,order:p.order??0,last:p.last||null,...(p.lastWhat?{lastWhat:p.lastWhat}:{}),...(p.bu?{bu:p.bu}:{})})}catch(err){toast('Couldn’t save: '+(err.message||err))}}
