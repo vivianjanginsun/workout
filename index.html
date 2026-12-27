@@ -213,9 +213,10 @@ main{padding:20px 0 60px}
 #q:not(:focus):placeholder-shown{color:transparent;cursor:pointer}#q:not(:focus):placeholder-shown::placeholder{color:transparent}
 #q:focus,#q:not(:placeholder-shown){flex:1 1 160px;width:auto}
 #q::-webkit-search-cancel-button{-webkit-appearance:none}
-.today{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px}
-.today .tl{flex-basis:100%;font:600 15px Fredoka,Inter,sans-serif;color:var(--ink);margin-bottom:2px}
-.today .tchip{min-height:32px;padding:0 12px;border-radius:99px;background:color-mix(in srgb,var(--c) 22%,var(--bg));border:1.5px solid color-mix(in srgb,var(--c) 55%,var(--bg));color:var(--ink);font:600 14px Inter,sans-serif}
+.today{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:20px 0 4px}
+.today .tl{flex-basis:100%;font:600 17px Fredoka,Inter,sans-serif;color:var(--ink);margin-bottom:2px}
+.today .tchip{min-height:36px;padding:0 13px;border-radius:99px;background:light-dark(#fff,#1d1720);border:2px solid var(--c);box-shadow:0 3px 0 var(--c);color:var(--ink);font:600 15px/1 Fredoka,sans-serif;margin-bottom:3px}
+.today .tchip:active{transform:translateY(2px);box-shadow:none}
 .today h2{font-size:20px;margin-bottom:8px}
 .trow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);align-items:center}
 .trow:first-of-type{border:0}
@@ -269,8 +270,8 @@ form.f{display:grid;gap:16px;margin-top:14px}
 <main class="wrap">
 
   <section id="v-log" hidden>
-    <div class="datebar"><button type="button" class="chip actbtn" id="actToggle" aria-expanded="false">Side Quests<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button></div>
     <div id="todayBox"></div>
+    <div class="datebar"><button type="button" class="chip actbtn" id="actToggle" aria-expanded="false">Side Quests<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button></div>
     <div id="actBox"></div>
     <div class="bar">
       <div id="chips" class="bar" style="margin:0"></div>
@@ -950,8 +951,8 @@ document.addEventListener('click',e=>{
   else if(b.id==='calPrev'||b.id==='calNext'){const [y,m]=calM.split('-').map(Number);const d=new Date(y,m-1+(b.id==='calNext'?1:-1),1);calM=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;renderHistory()}
   else if(b.dataset.day){const k=b.dataset.day;selDay=k;dayLimit=Math.max(dayLimit,1e4);renderHistory();const el=document.getElementById('d-'+k);el?.scrollIntoView({behavior:'smooth',block:'start'});el?.classList.add('flash');setTimeout(()=>el?.classList.remove('flash'),1400)}
   else if(b.dataset.addday){const k=b.dataset.addday;logDate=k===today()?null:k;draft=null;openId=null;location.hash='log';scrollTo(0,0)}
-  else if(b.dataset.edit){const[xid,eid]=b.dataset.edit.split('|');const x=ex.find(x=>x.id===xid),e=x?.entries.find(e=>e.id===eid);if(!x||!e)return;logDate=e.d===today()?null:e.d;openId=x.id;draft=draftFrom(x,e);vmenu=false;newV=false;filter=null;location.hash='log';setTimeout(()=>document.querySelector(`.card[data-id="${CSS.escape(x.id)}"]`)?.scrollIntoView({block:'center'}),60)}
-  else if(b.dataset.aedit){const a=acts.find(a=>a.id===b.dataset.aedit);if(!a)return;logDate=a.d===today()?null:a.d;actMenu=true;actOpen=a.type;actDraft={type:a.type,d:a.d,min:a.min||60,name:'',editId:a.id};if(a.type==='Climbing'){const sc=a.scale||'color';const g=climbDefaults(sc);for(const x of a.grades||[]){const m=g.find(y=>y.g===x.g);m?Object.assign(m,{s:x.s||0,t:x.t||0}):g.push({g:x.g,s:x.s||0,t:x.t||0})}actDraft.scale=sc;actDraft.grades=g;actDraft.log=[];delete actDraft.min}location.hash='log';scrollTo(0,0)}
+  else if(b.dataset.edit){const[xid,eid]=b.dataset.edit.split('|');const x=ex.find(x=>x.id===xid),e=x?.entries.find(e=>e.id===eid);if(!x||!e)return;logDate=e.d===today()?null:e.d;openId=x.id;draft=draftFrom(x,e);vmenu=false;newV=false;filter=null;location.hash='log';render();setTimeout(()=>document.querySelector(`.card[data-id="${CSS.escape(x.id)}"]`)?.scrollIntoView({block:'center'}),60)}
+  else if(b.dataset.aedit){const a=acts.find(a=>a.id===b.dataset.aedit);if(!a)return;logDate=a.d===today()?null:a.d;actMenu=true;actOpen=a.type;actDraft={type:a.type,d:a.d,min:a.min||60,name:'',editId:a.id};if(a.type==='Climbing'){const sc=a.scale||'color';const g=climbDefaults(sc);for(const x of a.grades||[]){const m=g.find(y=>y.g===x.g);m?Object.assign(m,{s:x.s||0,t:x.t||0}):g.push({g:x.g,s:x.s||0,t:x.t||0})}actDraft.scale=sc;actDraft.grades=g;actDraft.log=[];delete actDraft.min}location.hash='log';render();scrollTo(0,0)}
   else if(b.dataset.var!=null&&draft){const x=ex.find(x=>x.id===draft.id);newV=false;vmenu=false;draft=newDraft(x,b.dataset.var);renderList()}
   else if(b.id==='newV'){newV=true;renderList();document.querySelector('#vIn')?.focus()}
 });
@@ -1156,7 +1157,7 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612271048';
+const BUILD='202612271052';
 (function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
