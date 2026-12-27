@@ -1016,7 +1016,8 @@ const cap=t=>t?t.split(' ').map((w,i)=>i&&/^(a|an|the|of|and|km|kg|lb|min)$/.tes
 function lastDayAgo(d){if(!d)return'not yet';const n=Math.round((pd(today())-pd(d))/864e5);return n<=0?'today':`${n} day${n===1?'':'s'} ago`}
 function myLast(){const ds=ex.flatMap(x=>real(x).map(e=>e.d)).concat(acts.map(a=>a.d)).filter(d=>d&&d<=today());return ds.sort().pop()||null}
 const starsHtml=n=>`<span class="stars" aria-label="${n} done">${Array.from({length:Math.max(5,n)},(_,i)=>`<span class="${i<n?'on':''}">★</span>`).join('')}</span>`;
-const kindOf=w=>{w=(w||'').toLowerCase();if(/\bday\b/.test(w))return 'Lifting 🏋️‍♀️';if(/walk|ran\b|run|cardio/.test(w))return 'Cardio 🏃‍♀️';if(/pilates/.test(w))return 'Pilates 🧘‍♀️';if(/climb/.test(w))return 'Climbing 🧗‍♀️';if(/tennis/.test(w))return 'Tennis 🎾';return w?cap(w.split(' + ')[0]):'Worked Out'};
+const kindOf=w=>{const K=[['Lifting','🏋️‍♀️',/\bday\b/],['Cardio','🏃‍♀️',/walk|ran\b|run|cardio/],['Pilates','🧘‍♀️',/pilates/],['Climbing','🧗‍♀️',/climb/],['Tennis','🎾',/tennis/]];const parts=(w||'').toLowerCase().split(' + ');const ks=[];for(const pt of parts){const k=K.find(k=>k[2].test(pt));const nm=k?k[0]:cap(pt.replace(/[^\p{L}\p{N} ]/gu,'').trim());if(nm&&!ks.some(x=>x[0]===nm))ks.push(k||[nm,'✨'])}if(!ks.length)return 'Worked Out';return ks.length===1?`${ks[0][0]} ${ks[0][1]}`:ks.map(k=>k[0]).join(' + ')};
+const kindEmo=w=>{const t=kindOf(w);return t.includes(' + ')?t.split(' + ').map(n=>({Lifting:'🏋️‍♀️',Cardio:'🏃‍♀️',Pilates:'🧘‍♀️',Climbing:'🧗‍♀️',Tennis:'🎾'}[n]||n)).join(' + '):t};
 function myLastN(d){if(!d)return 0;let n=acts.filter(a=>a.d===d).length;for(const x of ex)for(const e of real(x))if(e.d===d)n++;return n}
 function myLastWhat(d){if(!d)return null;const parts=[];
   const lifts=ex.filter(x=>x.mode!=='cardio'&&real(x).some(e=>e.d===d));
@@ -1031,7 +1032,8 @@ function renderPeople(){
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.documentElement).getPropertyValue('--hbg').trim()||'#ff4f8b';
   const all=people.length?people:[ME_DEFAULT];$('#pdots').innerHTML=all.length>1?all.map(p=>`<i class="${p.id===pid?'on':''}"></i>`).join(''):'';
   const others=people.filter(p=>p.id!==pid);
-  $('#crew').innerHTML=others.map(p=>{const n=p.last?Math.round((pd(today())-pd(p.last))/864e5):null;return `<button type="button" data-pp="${esc(p.id)}" class="${n===0?'hot':''}"><b>${esc(p.name)}</b>${p.last?`<span class="cw2">&nbsp;· ${esc(kindOf(p.lastWhat))}</span><span class="cwb">${n<=0?'Today':n+'d'}</span>`:`<span class="cwb">Not Yet</span>`}</button>`}).join('');
+  $('#crew').innerHTML=others.map(p=>{const n=p.last?Math.round((pd(today())-pd(p.last))/864e5):null;return `<button type="button" data-pp="${esc(p.id)}" class="${n===0?'hot':''}"><b>${esc(p.name)}</b>${p.last?`<span class="cw2" data-alt="${esc(kindEmo(p.lastWhat))}">&nbsp;· ${esc(kindOf(p.lastWhat))}</span><span class="cwb">${n<=0?'Today':n+'d'}</span>`:`<span class="cwb">Not Yet</span>`}</button>`}).join('');
+  requestAnimationFrame(()=>document.querySelectorAll('#crew .cw2[data-alt]').forEach(e=>{if(e.scrollWidth>e.clientWidth+1)e.innerHTML='&nbsp;· '+esc(e.dataset.alt)}));
   $('#plist').innerHTML=(people.length?people:[ME_DEFAULT]).map(p=>`<div class="prow${p.id===pid?' cur':''}"><button type="button" class="pick" data-pp="${esc(p.id)}" aria-current="${p.id===pid}"><b>${esc(p.name)}</b><span>${esc(lastDayAgo(p.last))}</span></button><button type="button" class="x" data-pren="${esc(p.id)}">Rename</button></div>`).join('');
 }
 async function savePerson(p){if(!db)return;try{await db.doc('people/'+p.id).set({name:p.name,order:p.order??0,last:p.last||null,...(p.lastWhat?{lastWhat:p.lastWhat}:{}),...(p.lastN?{lastN:p.lastN}:{}),...(p.bu?{bu:p.bu}:{})})}catch(err){toast('Couldn’t save: '+(err.message||err))}}
@@ -1170,7 +1172,7 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612271113';
+const BUILD='202612271116';
 (function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
