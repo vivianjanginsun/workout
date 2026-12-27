@@ -218,7 +218,8 @@ main{padding:20px 0 60px}
 #q::-webkit-search-cancel-button{-webkit-appearance:none}
 .today{background:var(--card);border-radius:16px;padding:12px 16px 8px;margin:18px 0 4px}
 .today .tl{display:flex;align-items:center;gap:10px;font:600 17px Fredoka,Inter,sans-serif;color:var(--ink);margin:0 0 4px}
-.today .stars{display:inline-flex;gap:2px;font-size:20px;line-height:1;color:color-mix(in srgb,var(--ink) 18%,var(--card))}.today .stars .on{color:#ffc61a;text-shadow:0 1px 0 #e0a400}
+.stars{display:inline-flex;gap:2px;font-size:20px;line-height:1;color:color-mix(in srgb,var(--ink) 18%,var(--card))}.stars .on{color:#ffc61a;text-shadow:0 1px 0 #e0a400}
+.crew .cws{margin-left:8px;display:inline-flex}.crew .stars{font-size:16px;gap:1px;color:color-mix(in srgb,var(--hfg) 35%,transparent)}.crew .stars .on{color:#ffd84d;text-shadow:0 1px 0 #c99a00}
 .today .trow{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;padding:5px 0;font-size:15px;border-top:1px solid var(--line)}
 .today .trow:first-of-type{border-top:0}
 .today .te{width:22px;flex:none;text-align:center}
@@ -526,7 +527,7 @@ function renderToday(){
   for(const x of ex)for(const e of real(x))if(e.d===t)rows.push([x,e]);
   const ta=acts.filter(a=>a.d===t);
   const n=rows.length+ta.length;
-  const cheer=`<span class="stars" aria-label="${n} of ${Math.max(5,n)}">${Array.from({length:Math.max(5,n)},(_,i)=>`<span class="${i<n?'on':''}">★</span>`).join('')}</span>`;
+  const cheer=starsHtml(n);
   const GE={Legs:'🦵',Push:'💪',Pull:'🏋️‍♀️',Abs:'🔥',Cardio:'🏃‍♀️'};
   const grp=[...new Set([...GROUPS,...rows.map(([x])=>x.group)])].map(g=>[g,rows.filter(([x])=>x.group===g)]).filter(([,r])=>r.length);
   const nm=(attr,t)=>`<button type="button" ${attr.startsWith('class')?'':'class="tn" '}${attr}>${esc(t)}</button>`;
@@ -1014,6 +1015,9 @@ const nameOf=id=>(people.find(p=>p.id===id)||(id==='danunar'?ME_DEFAULT:null))?.
 const cap=t=>t?t.split(' ').map((w,i)=>i&&/^(a|an|the|of|and|km|kg|lb|min)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' '):t;
 function lastDayAgo(d){if(!d)return'not yet';const n=Math.round((pd(today())-pd(d))/864e5);return n<=0?'today':`${n} day${n===1?'':'s'} ago`}
 function myLast(){const ds=ex.flatMap(x=>real(x).map(e=>e.d)).concat(acts.map(a=>a.d)).filter(d=>d&&d<=today());return ds.sort().pop()||null}
+const starsHtml=n=>`<span class="stars" aria-label="${n} done">${Array.from({length:Math.max(5,n)},(_,i)=>`<span class="${i<n?'on':''}">★</span>`).join('')}</span>`;
+const kindOf=w=>{w=(w||'').toLowerCase();if(/\bday\b/.test(w))return 'Lifting 🏋️‍♀️';if(/walk|ran\b|run|cardio/.test(w))return 'Cardio 🏃‍♀️';if(/pilates/.test(w))return 'Pilates 🧘‍♀️';if(/climb/.test(w))return 'Climbing 🧗‍♀️';if(/tennis/.test(w))return 'Tennis 🎾';return w?cap(w.split(' + ')[0]):'Worked Out'};
+function myLastN(d){if(!d)return 0;let n=acts.filter(a=>a.d===d).length;for(const x of ex)for(const e of real(x))if(e.d===d)n++;return n}
 function myLastWhat(d){if(!d)return null;const parts=[];
   const lifts=ex.filter(x=>x.mode!=='cardio'&&real(x).some(e=>e.d===d));
   if(lifts.length){const t=dayType(d);parts.push(t==='Push'?'push day 💪':t==='Pull'?'pull day 💪':lifts.some(x=>x.group==='Legs')?'leg day 🦵':'abs day 🔥')}
@@ -1027,11 +1031,11 @@ function renderPeople(){
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.documentElement).getPropertyValue('--hbg').trim()||'#ff4f8b';
   const all=people.length?people:[ME_DEFAULT];$('#pdots').innerHTML=all.length>1?all.map(p=>`<i class="${p.id===pid?'on':''}"></i>`).join(''):'';
   const others=people.filter(p=>p.id!==pid);
-  $('#crew').innerHTML=others.map(p=>{const n=p.last?Math.round((pd(today())-pd(p.last))/864e5):null;return `<button type="button" data-pp="${esc(p.id)}" class="${n===0?'hot':''}"><b>${esc(p.name)}</b>${p.last?`<span class="cw2">&nbsp;· ${esc(cap(p.lastWhat||'worked out'))}</span><span class="cwb">${n<=0?'Today':n+'d'}</span>`:`<span class="cw2">&nbsp;·</span><span class="cwb">Not Yet</span>`}</button>`}).join('');
+  $('#crew').innerHTML=others.map(p=>{const n=p.last?Math.round((pd(today())-pd(p.last))/864e5):null;return `<button type="button" data-pp="${esc(p.id)}" class="${n===0?'hot':''}"><b>${esc(p.name)}</b>${p.last?`<span class="cw2">&nbsp;· ${esc(kindOf(p.lastWhat))}</span><span class="cwb">${n<=0?'Today':n+'d'}</span>`:`<span class="cwb">Not Yet</span>`}</button>`}).join('');
   $('#plist').innerHTML=(people.length?people:[ME_DEFAULT]).map(p=>`<div class="prow${p.id===pid?' cur':''}"><button type="button" class="pick" data-pp="${esc(p.id)}" aria-current="${p.id===pid}"><b>${esc(p.name)}</b><span>${esc(lastDayAgo(p.last))}</span></button><button type="button" class="x" data-pren="${esc(p.id)}">Rename</button></div>`).join('');
 }
-async function savePerson(p){if(!db)return;try{await db.doc('people/'+p.id).set({name:p.name,order:p.order??0,last:p.last||null,...(p.lastWhat?{lastWhat:p.lastWhat}:{}),...(p.bu?{bu:p.bu}:{})})}catch(err){toast('Couldn’t save: '+(err.message||err))}}
-function syncLast(){if(!loaded)return;const me=people.find(p=>p.id===pid);if(!me)return;const l=myLast(),w=myLastWhat(l);if(l&&(l!==me.last||w!==me.lastWhat)){me.last=l;me.lastWhat=w||undefined;savePerson(me);renderPeople()}}
+async function savePerson(p){if(!db)return;try{await db.doc('people/'+p.id).set({name:p.name,order:p.order??0,last:p.last||null,...(p.lastWhat?{lastWhat:p.lastWhat}:{}),...(p.lastN?{lastN:p.lastN}:{}),...(p.bu?{bu:p.bu}:{})})}catch(err){toast('Couldn’t save: '+(err.message||err))}}
+function syncLast(){if(!loaded)return;const me=people.find(p=>p.id===pid);if(!me)return;const l=myLast(),w=myLastWhat(l),c=myLastN(l);if(l&&(l!==me.last||w!==me.lastWhat||c!==me.lastN)){me.last=l;me.lastWhat=w||undefined;me.lastN=c;savePerson(me);renderPeople()}}
 function switchTo(id){
   if(id===pid){$('#pdlg').close();return}
   pid=id;try{localStorage.setItem('pid',id)}catch{}
@@ -1089,7 +1093,7 @@ function memDb(seed){const store=new Map(Object.entries(seed)),subs=new Set();
     doc:p=>({set:async v=>{store.set(p,JSON.parse(JSON.stringify(v)));fire(colOf(p))},delete:async()=>{store.delete(p);fire(colOf(p))}})}}
 function demoSeed(){const out={},T=new Date(),D=n=>{const d=new Date(T);d.setDate(d.getDate()-n);return ymd(d)};let n=0;const id=()=>'d'+(n++);
   const put=(p,v)=>out[p]=v;
-  put('people/danunar',{name:'Nunar',order:0,last:D(1)});put('people/ginger',{name:'Ginger',order:1,last:D(3),lastWhat:'incline walk 🚶‍♀️'});put('people/jjoglie',{name:'Jjoglie',order:2,last:D(9),lastWhat:'ran 5 km 🏃'});
+  put('people/danunar',{name:'Nunar',order:0,last:D(1)});put('people/ginger',{name:'Ginger',order:1,last:D(3),lastWhat:'incline walk 🚶‍♀️',lastN:3});put('people/jjoglie',{name:'Jjoglie',order:2,last:D(9),lastWhat:'ran 5 km 🏃',lastN:1});
   const days=[];for(let i=70;i>=1;i-=3+(i%2))days.push(i);
   const lift=(base,key,name,group,mode,fn,extra={})=>put(base+'exercises/'+key,{name,group,mode,archived:false,notes:[],...extra,entries:days.map((d,i)=>({id:id(),d:D(d),...fn(i,days.length)})).filter(e=>e.reps||e.c).reverse()});
   lift('','squats','Squats','Legs','weight',(i,N)=>({w:30+Math.round(i/N*20/2.5)*2.5,u:'kg',reps:[10,10,i%4?10:8],v:'leg press'}));
@@ -1166,7 +1170,7 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612271106';
+const BUILD='202612271113';
 (function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
