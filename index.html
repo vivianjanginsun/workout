@@ -217,7 +217,8 @@ main{padding:20px 0 60px}
 #q:focus,#q:not(:placeholder-shown){flex:1 1 160px;width:auto}
 #q::-webkit-search-cancel-button{-webkit-appearance:none}
 .today{background:var(--card);border-radius:16px;padding:12px 16px 8px;margin:18px 0 4px}
-.today .tl{font:600 17px Fredoka,Inter,sans-serif;color:var(--ink);margin:0 0 4px}
+.today .tl{display:flex;align-items:center;gap:10px;font:600 17px Fredoka,Inter,sans-serif;color:var(--ink);margin:0 0 4px}
+.today .stars{display:inline-flex;gap:2px;font-size:20px;line-height:1;color:color-mix(in srgb,var(--ink) 18%,var(--card))}.today .stars .on{color:#ffc61a;text-shadow:0 1px 0 #e0a400}
 .today .trow{display:flex;justify-content:flex-start;align-items:baseline;gap:8px;padding:5px 0;font-size:15px;border-top:1px solid var(--line)}
 .today .trow:first-of-type{border-top:0}
 .today .te{width:22px;flex:none;text-align:center}
@@ -525,11 +526,11 @@ function renderToday(){
   for(const x of ex)for(const e of real(x))if(e.d===t)rows.push([x,e]);
   const ta=acts.filter(a=>a.d===t);
   const n=rows.length+ta.length;
-  const cheer=n>=5?'Beast Mode 🔥':n>=3?'On a Roll ✨':'Nice 🎉';
+  const cheer=`<span class="stars" aria-label="${n} of ${Math.max(5,n)}">${Array.from({length:Math.max(5,n)},(_,i)=>`<span class="${i<n?'on':''}">★</span>`).join('')}</span>`;
   const GE={Legs:'🦵',Push:'💪',Pull:'🏋️‍♀️',Abs:'🔥',Cardio:'🏃‍♀️'};
   const grp=[...new Set([...GROUPS,...rows.map(([x])=>x.group)])].map(g=>[g,rows.filter(([x])=>x.group===g)]).filter(([,r])=>r.length);
   const nm=(attr,t)=>`<button type="button" ${attr.startsWith('class')?'':'class="tn" '}${attr}>${esc(t)}</button>`;
-  $('#todayBox').innerHTML=n?`<div class="today"><p class="tl">${n} Done · ${cheer}</p>${grp.map(([g,r])=>`<div class="trow"><span class="te">${GE[g]||'⭐'}</span><b>${esc(g)}</b><span class="tns">${r.map(([x,e])=>nm(`data-edit="${esc(x.id+'|'+e.id)}"`,x.name)).join('<i>,</i> ')}</span></div>`).join('')}${ta.map(a=>`<div class="trow"><span class="te">${AEMO[a.type]||'✨'}</span>${nm(`class="tn tg" data-aedit="${esc(a.id)}"`,a.type)}</div>`).join('')}</div>`:'';
+  $('#todayBox').innerHTML=n?`<div class="today"><p class="tl">${n} Done ${cheer}</p>${grp.map(([g,r])=>`<div class="trow"><span class="te">${GE[g]||'⭐'}</span><b>${esc(g)}</b><span class="tns">${r.map(([x,e])=>nm(`data-edit="${esc(x.id+'|'+e.id)}"`,x.name)).join('<i>,</i> ')}</span></div>`).join('')}${ta.map(a=>`<div class="trow"><span class="te">${AEMO[a.type]||'✨'}</span>${nm(`class="tn tg" data-aedit="${esc(a.id)}"`,a.type)}</div>`).join('')}</div>`:'';
 }
 const AEMO={Climbing:'🧗‍♀️',Pilates:'🧘‍♀️',Tennis:'🎾'};
 function card(x){
@@ -1165,7 +1166,7 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612271104';
+const BUILD='202612271106';
 (function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
