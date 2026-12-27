@@ -203,6 +203,9 @@ header{padding-top:calc(28px + env(safe-area-inset-top))}
 <style>
 main{padding:20px 0 60px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tbar{flex-wrap:nowrap;gap:5px;margin-top:18px}.tbar #chips{flex-wrap:nowrap;gap:5px}
+.tbar .chip{min-height:38px;padding:0 clamp(8px,2.6vw,12px);font-size:clamp(14px,3.9vw,15px);white-space:nowrap;flex:none}.tbar .actbtn{gap:4px}
+.tbar #q{flex:0 0 38px;width:38px;min-height:38px;padding-right:0}.tbar:has(#q:focus) #chips,.tbar:has(#q:not(:placeholder-shown)) #chips{display:none}.tbar #q:focus,.tbar #q:not(:placeholder-shown){flex:1 1 auto;width:auto;min-width:0}
 .chip{min-height:40px;padding:0 16px;border-radius:99px;background:light-dark(#fff,#1d1720);border:2px solid var(--blue2);color:var(--acctext);font:600 17px/1 Fredoka,sans-serif;box-shadow:0 3px 0 var(--blue2)}
 .chip:active{transform:translateY(2px);box-shadow:none}
 .chip[aria-pressed=true]{background:var(--blue2);color:var(--onacc);border-color:var(--blue2)}
@@ -275,12 +278,12 @@ form.f{display:grid;gap:16px;margin-top:14px}
 
   <section id="v-log" hidden>
     <div id="todayBox"></div>
-    <div class="datebar"><button type="button" class="chip actbtn" id="actToggle" aria-expanded="false">Side Quests<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button></div>
-    <div id="actBox"></div>
-    <div class="bar">
+    <div class="bar tbar">
+      <button type="button" class="chip actbtn" id="actToggle" aria-expanded="false">Side Quests<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
       <div id="chips" class="bar" style="margin:0"></div>
       <input id="q" type="search" placeholder="Search" aria-label="Find an exercise">
     </div>
+    <div id="actBox"></div>
     <div id="list"></div>
   </section>
 
@@ -456,7 +459,7 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>ymd(new Date());
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>pd(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:pd(s).getFullYear()===new Date().getFullYear()?undefined:'numeric'});
-const ago=s=>{const n=Math.round((pd(today())-pd(s))/864e5);return n===0?'today':n===1?'yesterday':n<14?`${n} days ago`:n<60?`${Math.round(n/7)} wks ago`:`${Math.round(n/30)} mo ago`};
+const ago=s=>{const n=Math.round((pd(today())-pd(s))/864e5);return n===0?'Today':n===1?'Yesterday':n<14?`${n} Days Ago`:n<60?`${Math.round(n/7)} Wks Ago`:`${Math.round(n/30)} Mo Ago`};
 const GROUPS=['Legs','Push','Pull','Abs','Cardio'];
 const CF={incline:{label:'Incline',vals:null,def:12,fmt:v=>`${v}`},speed:{label:'Speed',vals:null,def:3,fmt:v=>`${v}`},min:{label:'Time',vals:null,def:30,fmt:v=>`${v}<small>min</small>`},km:{label:'Distance',vals:null,def:5,fmt:v=>`${v}<small>km</small>`}};
 const cfVals=k=>k==='incline'?range(0,15,.5):k==='speed'?range(1,15,.5):k==='min'?range(5,180,5):range(.5,42,.5);
@@ -509,7 +512,7 @@ function suggested(){const l=lastSplit();if(!l)return'Push';if(l.d===today())ret
 function renderChips(){
   if(!filter&&loaded)filter=suggested();
   const f=filter||'Push', l=lastSplit();
-  $('#chips').innerHTML=[['Push','Push day'],['Pull','Pull day'],['All','All']].map(([g,t])=>`<button class="chip" aria-pressed="${g===f}" data-g="${g}">${t}</button>`).join('');
+  $('#chips').innerHTML=[['Push','Push'],['Pull','Pull'],['All','All']].map(([g,t])=>`<button class="chip" aria-pressed="${g===f}" data-g="${g}">${t}</button>`).join('');
 }
 function renderDate(){
   const d=LD(), isT=d===today();
@@ -537,8 +540,8 @@ function card(x){
   return `${sw?`<div class="sw cardsw"><button type="button" class="swdel" data-swdel="x:${esc(x.id)}" tabindex="-1">Delete</button>`:''}<div class="card${open?' open':''}${sw?' swc':''}" data-id="${esc(x.id)}"${sw?` data-swk="x:${esc(x.id)}"`:''}>
   ${open&&(!draft||draft.id!==x.id)?(draft=newDraft(x),''):''}
   <div class="chrow"><button class="ch" data-open="${esc(x.id)}" aria-expanded="${open}"><span><span class="ttl"><strong${x.notes?.length?' class="stop"':''}>${esc(x.name)}</strong>${x.notes?.length?`<em class="warn">${x.notes.map(esc).join(' · ')}</em>`:''}</span>
-  <span class="last">${l?`${esc(line(l,x))} · ${ago(l.d)}`:'Not logged yet'}</span>
-  </span>${done&&!open?`<span class="done">Done${t===today()?' today':''}</span>`:''}</button>
+  <span class="last">${l?`${esc(line(l,x))} · ${ago(l.d)}`:'Not Logged Yet'}</span>
+  </span>${done&&!open?`<span class="done">Done${t===today()?' Today':''}</span>`:''}</button>
   ${open&&x.mode!=='cardio'?`<button type="button" class="vpill" id="vPill" aria-expanded="${vmenu}" aria-label="Variation: ${esc(vName(draft.v))}">${esc(vName(draft.v))}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>`:''}</div>
   ${open?formHtml(x):''}</div>${sw?'</div>':''}`;
 }
@@ -654,7 +657,7 @@ function renderList(){
   const cut=new Date(pd(LD()));cut.setDate(cut.getDate()-14);const cutS=ymd(cut);
   const fresh=x=>!real(x).length||(lastOf(x).d>=cutS)||x.id===openId;
   const stale=q?[]:vis.filter(x=>!fresh(x)&&!x.pin&&gs.includes(x.group)).sort(byRecent);
-  $('#list').innerHTML=vis.length?gs.map(g=>{const xs=vis.filter(x=>x.group===g&&!stale.includes(x)).sort(byRecent);return (xs.length||!q)?`<h3 class="grp">${esc(g)}<button type="button" class="addg" data-addg="${esc(g)}" aria-label="Add a ${esc(g)} exercise"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8"/></svg></button></h3>${xs.length?`<div class="cards">${xs.map(card).join('')}</div>`:''}`:''}).join('')+(stale.length?`<details class="older"><summary>Old exercises · ${stale.length}</summary><div class="cards">${stale.map(card).join('')}</div></details>`:''):`<p class="empty">${!loaded?'Loading…':ex.length?'No exercises match.':'No exercises yet.'}</p>`+(!q&&loaded&&!vis.length?gs.map(g=>`<h3 class="grp">${esc(g)}<button type="button" class="addg" data-addg="${esc(g)}" aria-label="Add a ${esc(g)} exercise"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8"/></svg></button></h3>`).join(''):'');
+  $('#list').innerHTML=vis.length?gs.map(g=>{const xs=vis.filter(x=>x.group===g&&!stale.includes(x)).sort(byRecent);return (xs.length||!q)?`<h3 class="grp">${esc(g)}<button type="button" class="addg" data-addg="${esc(g)}" aria-label="Add a ${esc(g)} exercise"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8"/></svg></button></h3>${xs.length?`<div class="cards">${xs.map(card).join('')}</div>`:''}`:''}).join('')+(stale.length?`<details class="older"><summary>Old Exercises · ${stale.length}</summary><div class="cards">${stale.map(card).join('')}</div></details>`:''):`<p class="empty">${!loaded?'Loading…':ex.length?'No exercises match.':'No exercises yet.'}</p>`+(!q&&loaded&&!vis.length?gs.map(g=>`<h3 class="grp">${esc(g)}<button type="button" class="addg" data-addg="${esc(g)}" aria-label="Add a ${esc(g)} exercise"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8"/></svg></button></h3>`).join(''):'');
   initWheels();
 }
 
@@ -1023,7 +1026,7 @@ function renderPeople(){
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.documentElement).getPropertyValue('--hbg').trim()||'#ff4f8b';
   const all=people.length?people:[ME_DEFAULT];$('#pdots').innerHTML=all.length>1?all.map(p=>`<i class="${p.id===pid?'on':''}"></i>`).join(''):'';
   const others=people.filter(p=>p.id!==pid);
-  $('#crew').innerHTML=others.map(p=>{const n=p.last?Math.round((pd(today())-pd(p.last))/864e5):null;return `<button type="button" data-pp="${esc(p.id)}" class="${n===0?'hot':''}"><b>${esc(p.name)}</b>${p.last?`<span class="cw2">&nbsp;· ${esc(cap(p.lastWhat||'worked out'))}</span><span class="cwb">${n<=0?'today':n+'d'}</span>`:`<span class="cw2">&nbsp;·</span><span class="cwb">not yet</span>`}</button>`}).join('');
+  $('#crew').innerHTML=others.map(p=>{const n=p.last?Math.round((pd(today())-pd(p.last))/864e5):null;return `<button type="button" data-pp="${esc(p.id)}" class="${n===0?'hot':''}"><b>${esc(p.name)}</b>${p.last?`<span class="cw2">&nbsp;· ${esc(cap(p.lastWhat||'worked out'))}</span><span class="cwb">${n<=0?'Today':n+'d'}</span>`:`<span class="cw2">&nbsp;·</span><span class="cwb">Not Yet</span>`}</button>`}).join('');
   $('#plist').innerHTML=(people.length?people:[ME_DEFAULT]).map(p=>`<div class="prow${p.id===pid?' cur':''}"><button type="button" class="pick" data-pp="${esc(p.id)}" aria-current="${p.id===pid}"><b>${esc(p.name)}</b><span>${esc(lastDayAgo(p.last))}</span></button><button type="button" class="x" data-pren="${esc(p.id)}">Rename</button></div>`).join('');
 }
 async function savePerson(p){if(!db)return;try{await db.doc('people/'+p.id).set({name:p.name,order:p.order??0,last:p.last||null,...(p.lastWhat?{lastWhat:p.lastWhat}:{}),...(p.bu?{bu:p.bu}:{})})}catch(err){toast('Couldn’t save: '+(err.message||err))}}
@@ -1162,7 +1165,7 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612271102';
+const BUILD='202612271104';
 (function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
