@@ -59,8 +59,12 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;pad
 .cbar{gap:6px}
 @media (max-width:380px){.blk .cbar .seg button{padding:7px 8px;font-size:14px}.cbar .undo{width:36px;height:36px}}
 
-.whorow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.tday{font:600 17px/1 Fredoka,sans-serif;color:var(--hfg);opacity:.75;white-space:nowrap}
+.whorow{display:flex;align-items:baseline;column-gap:8px;flex-wrap:wrap}
+.tday{position:relative;display:inline-flex;align-items:center;gap:4px;font:600 17px/1 Fredoka,sans-serif;color:var(--hfg);opacity:.8;white-space:nowrap;cursor:pointer;padding:4px 7px;margin-left:-7px;border-radius:99px}
+.tday svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2;opacity:.8}
+.tday input{position:absolute;inset:0;opacity:0;min-height:0;width:100%;cursor:pointer}
+.tday.past{background:var(--lime);color:#101216;opacity:1;margin-left:2px}
+.tdx{font:600 13px Inter,sans-serif;color:var(--hfg);opacity:.85;text-decoration:underline;padding:4px 2px;min-height:0;background:none}
 
 .btitle{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .btitle .ptitle{margin:0}
@@ -185,7 +189,7 @@ header{padding-top:calc(28px + env(safe-area-inset-top))}
   <div class="wrap hd">
     <div>
       <p class="kicker">우리 헬창 일기</p>
-      <div class="whorow"><h1 id="who">&nbsp;</h1><span class="tday" id="tday"></span></div>
+      <div class="whorow"><h1 id="who">&nbsp;</h1><label class="tday" id="tdayL"><span id="tday"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg><input type="date" id="logDate" aria-label="Date you’re logging for"></label><button type="button" class="tdx" id="ldReset" hidden>Back to today</button></div>
       <div class="pdots" id="pdots" aria-hidden="true"></div>
       <div class="crew" id="crew"></div>
       <p class="sub" id="sub"></p>
@@ -209,7 +213,9 @@ main{padding:20px 0 60px}
 #q:not(:focus):placeholder-shown{color:transparent;cursor:pointer}#q:not(:focus):placeholder-shown::placeholder{color:transparent}
 #q:focus,#q:not(:placeholder-shown){flex:1 1 160px;width:auto}
 #q::-webkit-search-cancel-button{-webkit-appearance:none}
-.today{border:2px solid var(--blue2);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.today{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px}
+.today .tl{flex-basis:100%;font:600 15px Fredoka,Inter,sans-serif;color:var(--ink);margin-bottom:2px}
+.today .tchip{min-height:32px;padding:0 12px;border-radius:99px;background:color-mix(in srgb,var(--c) 22%,var(--bg));border:1.5px solid color-mix(in srgb,var(--c) 55%,var(--bg));color:var(--ink);font:600 14px Inter,sans-serif}
 .today h2{font-size:20px;margin-bottom:8px}
 .trow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);align-items:center}
 .trow:first-of-type{border:0}
@@ -263,7 +269,7 @@ form.f{display:grid;gap:16px;margin-top:14px}
 <main class="wrap">
 
   <section id="v-log" hidden>
-    <div class="datebar"><label class="dchip"><b id="ldTxt">Today</b><input type="date" id="logDate" aria-label="Date you’re logging for"></label><button type="button" class="x" id="ldReset" hidden>Back to today</button><button type="button" class="chip actbtn" id="actToggle" aria-expanded="false">Side Quests<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button></div>
+    <div class="datebar"><button type="button" class="chip actbtn" id="actToggle" aria-expanded="false">Side Quests<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button></div>
     <div id="todayBox"></div>
     <div id="actBox"></div>
     <div class="bar">
@@ -502,8 +508,8 @@ function renderChips(){
 }
 function renderDate(){
   const d=LD(), isT=d===today();
-  $('#ldTxt').textContent=isT?'Today':pd(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-  $('#logDate').value=d;$('#ldReset').hidden=isT;$('.datebar').classList.toggle('past',!isT);
+  $('#tday').textContent=pd(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  $('#logDate').value=d;$('#logDate').max=today();$('#ldReset').hidden=isT;$('#tdayL').classList.toggle('past',!isT);
 }
 function renderToday(){
   renderDate();
@@ -511,8 +517,12 @@ function renderToday(){
   for(const x of ex)for(const e of real(x))if(e.d===t)rows.push([x,e]);
   const ta=acts.filter(a=>a.d===t);
   const n=rows.length+ta.length;
-  $('#todayBox').innerHTML=n?`<div class="today"><h2>${t===today()?'Today':esc(fmtD(t))} · ${n} logged</h2>${ta.map(a=>swRow('a:'+a.id,`<span><b>${esc(a.type)}</b> <span style="color:var(--mute)">${esc(actTxt(a))}</span></span>`)).join('')}${rows.map(([x,e])=>swRow(`${x.id}|${e.id}`,`<span><b>${esc(x.name)}</b> <span style="color:var(--mute)">${esc(line(e,x))}</span></span>`)).join('')}</div>`:'';
+  const cheer=n>=5?'beast mode 🔥':n>=3?'on a roll ✨':'nice 🎉';
+  $('#todayBox').innerHTML=n?`<div class="today"><span class="tl">${n} done · ${cheer}</span>${ta.map(a=>`<button type="button" class="tchip" style="--c:${actColor(a.type)}" data-aedit="${esc(a.id)}">${AEMO[a.type]||'✨'} ${esc(a.type)}</button>`).join('')}${rows.map(([x,e])=>`<button type="button" class="tchip" style="--c:${GCOL[x.group]||'#999'}" data-edit="${esc(x.id+'|'+e.id)}">${exEmo(x)} ${esc(x.name)}</button>`).join('')}</div>`:'';
 }
+const AEMO={Climbing:'🧗‍♀️',Pilates:'🧘‍♀️',Tennis:'🎾'};
+const GCOL={Legs:'#ff8a00',Push:'#ff4f8b',Pull:'#ffc61a',Abs:'#2f7cf6',Cardio:'#14a99a'};
+const exEmo=x=>x.mode==='cardio'?(/run/i.test(x.name)?'🏃‍♀️':'🚶‍♀️'):({Legs:'🦵',Push:'💪',Pull:'🏋️‍♀️',Abs:'🔥'}[x.group]||'⭐');
 function card(x){
   const l=lastOf(x), t=LD(), done=real(x).some(e=>e.d===t), open=openId===x.id;
   const prev=done?real(x)[1]:l;
@@ -951,12 +961,12 @@ document.addEventListener('submit',e=>{
     let type=actOpen;if(type==='__new'){type=(f.querySelector('#actName')?.value||'').trim();if(!type){toast('Name the activity first');return}type=type[0].toUpperCase()+type.slice(1)}
     if(type==='Incline Walk'){const en={id:uid(),d:LD(),v:'',reps:[],c:{...actDraft.c}};let xw=ex.find(x=>x.id==='incline-walk');
       if(!xw){xw={id:'incline-walk',name:'Incline Walk',group:'Cardio',mode:'cardio',fields:[...IW_FIELDS],archived:false,notes:[],entries:[]};ex.push(xw);save(xw)}
-      actOpen=null;actDraft=null;actMenu=false;upd('incline-walk',c=>c.entries.unshift(en));toast(`Saved Incline Walk: ${cardioTxt(en)}`,()=>upd('incline-walk',c=>c.entries=c.entries.filter(e=>e.id!==en.id)));return}
+      actOpen=null;actDraft=null;actMenu=false;upd('incline-walk',c=>c.entries.unshift(en));toast(`Saved Incline Walk`,()=>upd('incline-walk',c=>c.entries=c.entries.filter(e=>e.id!==en.id)));return}
     const a={id:uid(),type,d:LD(),min:actDraft.min};
     if(type==='Climbing'){delete a.min;a.scale=actDraft.scale||'color';a.grades=actDraft.grades.filter(g=>g.s||g.t);if(!a.grades.length){toast(a.scale==='v'?'Tap a grade to count a climb first':'Tap a color to count a climb first');return}}
     const editId=actDraft.editId;
     if(editId){const old=acts.find(x=>x.id===editId);a.id=editId;a.d=actDraft.d;if(old?.note)a.note=old.note;acts=acts.filter(x=>x.id!==editId);acts.push(a);actOpen=null;actDraft=null;actMenu=false;selDay=a.d;location.hash='history';render();saveAct(a);toast(`Updated ${type}: ${actTxt(a)}`,()=>{acts=acts.filter(x=>x.id!==editId);if(old){acts.push(old);saveAct(old)}render()});return}
-    acts.push(a);actOpen=null;actDraft=null;actMenu=false;render();saveAct(a);toast(`Saved ${type}: ${actTxt(a)}`,()=>delAct(a.id));return}
+    acts.push(a);actOpen=null;actDraft=null;actMenu=false;render();saveAct(a);toast(`Saved ${type}`,()=>delAct(a.id));return}
   if(f.id==='bodyForm'){const num=id=>{const v=parseFloat($(id).value.replace(',','.'));return isNaN(v)?null:v};
     const k=bUnit()==='lb'?0.45359237:1,cv=v=>v==null?null:Math.round(v*k*10)/10;const b={id:uid(),d:$('#bD').value||today(),w:cv(num('#bW')),smm:cv(num('#bS')),fat:num('#bF'),src:'manual',u:bUnit()};
     if(b.w==null&&b.smm==null&&b.fat==null){toast('Enter at least one number');return}
@@ -976,14 +986,14 @@ document.addEventListener('submit',e=>{
   draft=null;
   openId=null;
   if(eid){const old=x.entries.find(e=>e.id===eid);for(const k of ['note','marker'])if(old?.[k]!=null)en[k]=old[k];upd(id,c=>{c.entries=c.entries.filter(e=>e.id!==eid);c.entries.push(en)});toast(`Updated ${x.name}: ${line(en,x)}`,()=>upd(id,c=>{c.entries=c.entries.filter(e=>e.id!==eid);if(old)c.entries.push(old)}));if(location.hash!=='#history'&&old){location.hash='history';selDay=en.d}return}
-  upd(id,c=>c.entries.unshift(en));toast(`Saved ${x.name}: ${line(en,x)}`,()=>upd(id,c=>c.entries=c.entries.filter(e=>e.id!==en.id)));
+  upd(id,c=>c.entries.unshift(en));toast(`Saved ${x.name}`,()=>upd(id,c=>c.entries=c.entries.filter(e=>e.id!==en.id)));
 });
 $('#q').addEventListener('input',renderList);
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='pxSel'&&t.value){progId=t.value;progSel=null;renderProgress()}
   else if(t.id==='pvSel'){chartV=t.value;progSel=null;renderProgress()}
   else if(t.id==='pgSel'){progGroup=t.value;const f=ex.filter(x=>x.group===progGroup).sort((a,b)=>(lastOf(b)?.d||'').localeCompare(lastOf(a)?.d||''))[0];if(f)progId=f.id;progSel=null;renderProgress()}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='logDate'){logDate=t.value&&t.value!==today()?t.value:null;draft=null;render()}if(t.id==='actD'&&actDraft)actDraft.d=t.value;if(t.id==='actName'&&actDraft)actDraft.name=t.value;if(t.id==='vIn'&&draft){const v=t.value.trim().toLowerCase();if(v){draft.v=v;newV=false;vmenu=false;renderList()}}if(e.target.name==='d'&&draft)draft.d=e.target.value;if(e.target.id==='grpSel'){const g=e.target.value;upd(progId,c=>c.group=g)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='logDate'){logDate=t.value&&t.value!==today()?t.value:null;draft=null;if(location.hash!=='#log')location.hash='log';render();scrollTo(0,0)}if(t.id==='actD'&&actDraft)actDraft.d=t.value;if(t.id==='actName'&&actDraft)actDraft.name=t.value;if(t.id==='vIn'&&draft){const v=t.value.trim().toLowerCase();if(v){draft.v=v;newV=false;vmenu=false;renderList()}}if(e.target.name==='d'&&draft)draft.d=e.target.value;if(e.target.id==='grpSel'){const g=e.target.value;upd(progId,c=>c.group=g)}});
 
 /* ---------- people ---------- */
 let people=[], pid='danunar', unsubs=[];
@@ -1002,7 +1012,7 @@ function myLastWhat(d){if(!d)return null;const parts=[];
   for(const a of acts.filter(a=>a.d===d))parts.push(AE[a.type]||`${a.type.toLowerCase()} ✨`);
   return [...new Set(parts)].slice(0,2).join(' + ')||null}
 function renderPeople(){
-  $('#who').textContent=nameOf(pid);$('#tday').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  $('#who').textContent=nameOf(pid);renderDate();
   document.documentElement.dataset.p=pid;
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.documentElement).getPropertyValue('--hbg').trim()||'#ff4f8b';
   const all=people.length?people:[ME_DEFAULT];$('#pdots').innerHTML=all.length>1?all.map(p=>`<i class="${p.id===pid?'on':''}"></i>`).join(''):'';
@@ -1146,7 +1156,7 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612222058';
+const BUILD='202612271048';
 (function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
