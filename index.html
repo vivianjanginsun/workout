@@ -527,11 +527,10 @@ function renderToday(){
   for(const x of ex)for(const e of real(x))if(e.d===t)rows.push([x,e]);
   const ta=acts.filter(a=>a.d===t);
   const n=rows.length+ta.length;
-  const cheer=starsHtml(n);
   const GE={Legs:'🦵',Push:'💪',Pull:'🏋️‍♀️',Abs:'🔥',Cardio:'🏃‍♀️'};
   const grp=[...new Set([...GROUPS,...rows.map(([x])=>x.group)])].map(g=>[g,rows.filter(([x])=>x.group===g)]).filter(([,r])=>r.length);
   const nm=(attr,t)=>`<button type="button" ${attr.startsWith('class')?'':'class="tn" '}${attr}>${esc(t)}</button>`;
-  $('#todayBox').innerHTML=n?`<div class="today"><p class="tl">${n} Done ${cheer}</p>${grp.map(([g,r])=>`<div class="trow"><span class="te">${GE[g]||'⭐'}</span><b>${esc(g)}</b><span class="tns">${r.map(([x,e])=>nm(`data-edit="${esc(x.id+'|'+e.id)}"`,x.name)).join('<i>,</i> ')}</span></div>`).join('')}${ta.map(a=>`<div class="trow"><span class="te">${AEMO[a.type]||'✨'}</span>${nm(`class="tn tg" data-aedit="${esc(a.id)}"`,a.type)}</div>`).join('')}</div>`:'';
+  $('#todayBox').innerHTML=n?`<div class="today"><p class="tl">${n} Done</p>${grp.map(([g,r])=>`<div class="trow"><span class="te">${GE[g]||'⭐'}</span><b>${esc(g)}</b><span class="tns">${r.map(([x,e])=>nm(`data-edit="${esc(x.id+'|'+e.id)}"`,x.name)).join('<i>,</i> ')}</span></div>`).join('')}${ta.map(a=>`<div class="trow"><span class="te">${AEMO[a.type]||'✨'}</span>${nm(`class="tn tg" data-aedit="${esc(a.id)}"`,a.type)}</div>`).join('')}</div>`:'';
 }
 const AEMO={Climbing:'🧗‍♀️',Pilates:'🧘‍♀️',Tennis:'🎾'};
 function card(x){
@@ -1172,7 +1171,7 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612272100';
+const BUILD='202612281822';
 (function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
