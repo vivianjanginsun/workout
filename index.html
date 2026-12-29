@@ -456,6 +456,7 @@ dialog label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 <script>
 const EMBED=new URLSearchParams(location.search).has('demo');
 const LS=(()=>{if(EMBED){const m={hc_mode:'demo'};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}try{return window['local'+'Storage']}catch{return null}})();
+{const q=new URLSearchParams(location.search);if(!EMBED&&LS){const k=q.get('k'),pp=q.get('p');if(k){LS.setItem('hc_code',k);LS.removeItem('hc_mode')}if(pp&&/^(danunar|ginger|jjoglie)$/.test(pp))LS.setItem('pid',pp)}}
 if(EMBED){document.documentElement.classList.add('embed');const b=document.querySelector('#demoBar');if(b&&b.firstChild)b.firstChild.textContent='Demo with made-up data'}
 {
 const $=s=>document.querySelector(s);
@@ -1175,8 +1176,8 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612291012';
-(function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+(new URLSearchParams(location.search).has('demo')?'&demo':'')+location.hash)}}catch(e){}busy=false}
+const BUILD='202612291017';
+(function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);(()=>{const u=new URLSearchParams(location.search);u.set('v',m[1]);location.replace(location.pathname+'?'+u+location.hash)})()}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
 </body>
