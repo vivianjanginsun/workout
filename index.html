@@ -1109,7 +1109,7 @@ function demoSeed(){const out={},T=new Date(),D=n=>{const d=new Date(T);d.setDat
   const PU=[7,21,26,33,37,43,48,57,61], PL=[1,9,24,29,35,40,45,54,59];
   const LEG=[1,7,9,21,26,29,33,40,43,45,48,54,57,59,61];
   const wq=prog(30,47.5,2.5),wc=prog(6,10,1),wl=prog(20,29,1),wb=prog(4,6,0.5),wh=prog(15,22.5,2.5);
-  on('','squats','Squats','Legs','weight',LEG,(i,N)=>({w:wq(i,N),u:'kg',reps:[10,10,i%3?10:8],v:'leg press'}));
+  on('','squats','Squats','Legs','weight',LEG,(i,N)=>({w:prog(25,45,5)(i,N),u:'kg',reps:[10,10,i%3?10:8],v:'leg press'}),{step:5});
   on('','hamstring','Hamstring Curl','Legs','weight',[1,9,29,40,45,54],(i,N)=>({w:wh(i,N),u:'kg',reps:[12,12,12],v:'machine'}));
   on('','chest-press','Chest Press','Push','weight',PU,(i,N)=>({w:wc(i,N),u:'kg',reps:[10,10,8],v:'dumbbell bench press'}));
   on('','tricep-dip','Tricep Bench Dip','Push','body',[7,21,33,43,57],()=>({reps:[12,12,10]}));
@@ -1208,7 +1208,7 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612291121';
+const BUILD='202612291136';
 (function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);(()=>{const u=new URLSearchParams(location.search);u.set('v',m[1]);location.replace(location.pathname+'?'+u+location.hash)})()}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
