@@ -124,6 +124,7 @@ body.demo .demobar{display:block;position:sticky;top:0;z-index:50;background:var
 
 #cal{touch-action:pan-y;will-change:transform}
 .calwrap{overflow:hidden}
+html.embed #exitDemo{display:none}
 </style>
 </head>
 <body>
@@ -453,6 +454,9 @@ dialog label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 <div id="toast" class="toast" hidden></div>
 
 <script>
+const EMBED=new URLSearchParams(location.search).has('demo');
+const LS=(()=>{if(EMBED){const m={hc_mode:'demo'};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}try{return window['local'+'Storage']}catch{return null}})();
+if(EMBED)document.documentElement.classList.add('embed');
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -708,9 +712,9 @@ async function delAct(id){const a=acts.find(a=>a.id===id);if(!a||!db)return;acts
 const BM={w:{k:'w',label:'Weight',unit:'kg'},smm:{k:'smm',label:'Muscle',unit:'kg'},fat:{k:'fat',label:'Body fat',unit:'%'},lean:{k:'lean',label:'Lean mass',unit:'kg'}};
 let bodyAll=false;
 const RECOV=['2026-08-01','2026-10-15'];
-function bUnit(){const p=people.find(p=>p.id===pid);if(p?.bu)return p.bu;try{const v=localStorage.getItem('bu:'+pid);if(v)return v}catch{}const m=[...body].filter(b=>b.u).sort((a,b)=>b.d.localeCompare(a.d))[0];return m?.u||'kg'}
+function bUnit(){const p=people.find(p=>p.id===pid);if(p?.bu)return p.bu;try{const v=LS.getItem('bu:'+pid);if(v)return v}catch{}const m=[...body].filter(b=>b.u).sort((a,b)=>b.d.localeCompare(a.d))[0];return m?.u||'kg'}
 const LB=0.45359237, bw=v=>v==null?null:Math.round((bUnit()==='lb'?v/LB:v)*10)/10;
-function setBUnit(u){try{localStorage.setItem('bu:'+pid,u)}catch{}let p=people.find(p=>p.id===pid);if(!p){p={...(pid==='danunar'?ME_DEFAULT:{id:pid,name:nameOf(pid)}),id:pid};people.push(p)}p.bu=u;savePerson(p)}
+function setBUnit(u){try{LS.setItem('bu:'+pid,u)}catch{}let p=people.find(p=>p.id===pid);if(!p){p={...(pid==='danunar'?ME_DEFAULT:{id:pid,name:nameOf(pid)}),id:pid};people.push(p)}p.bu=u;savePerson(p)}
 function renderBodyForm(){const me=pid==='danunar',u=bUnit();
   document.querySelectorAll('[data-bu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bu===u));
   document.querySelectorAll('#bodyForm .bu').forEach(x=>x.textContent=u);
@@ -1007,7 +1011,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='logDate'){log
 
 /* ---------- people ---------- */
 let people=[], pid='danunar', unsubs=[];
-try{pid=localStorage.getItem('pid')||'danunar'}catch{}
+try{pid=LS.getItem('pid')||'danunar'}catch{}
 const ME_DEFAULT={id:'danunar',name:'Nunar',order:0};
 const baseOf=id=>id==='danunar'?'':`people/${id}/`;
 const nameOf=id=>(people.find(p=>p.id===id)||(id==='danunar'?ME_DEFAULT:null))?.name||'Someone';
@@ -1039,7 +1043,7 @@ async function savePerson(p){if(!db)return;try{await db.doc('people/'+p.id).set(
 function syncLast(){if(!loaded)return;const me=people.find(p=>p.id===pid);if(!me)return;const l=myLast(),w=myLastWhat(l),c=myLastN(l);if(l&&(l!==me.last||w!==me.lastWhat||c!==me.lastN)){me.last=l;me.lastWhat=w||undefined;me.lastN=c;savePerson(me);renderPeople()}}
 function switchTo(id){
   if(id===pid){$('#pdlg').close();return}
-  pid=id;try{localStorage.setItem('pid',id)}catch{}
+  pid=id;try{LS.setItem('pid',id)}catch{}
   $('#pdlg').open&&$('#pdlg').close();
   ex=[];acts=[];body=[];brks=[];loaded=false;draft=null;openId=null;filter=null;progId=null;progGroup=null;logDate=null;
   renderPeople();render();subscribe();
@@ -1076,7 +1080,7 @@ hdr.addEventListener('click',e=>{if(hdr.dataset.swiped){e.stopPropagation();e.pr
 /* ---------- storage: Firebase (family) or in-browser demo ---------- */
 const FB_CFG={apiKey:"AIzaSyBA-5owPIjI80RCrmg6nJXZOPyQg0kPaTg",authDomain:"workout-app-e7fa8.firebaseapp.com",projectId:"workout-app-e7fa8",storageBucket:"workout-app-e7fa8.firebasestorage.app",messagingSenderId:"103926282490",appId:"1:103926282490:web:05dc79b63bad0287db7143"};
 const FB_V='10.14.1';
-const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}}, lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+const lsGet=k=>{try{return LS.getItem(k)}catch{return null}}, lsSet=(k,v)=>{try{v==null?LS.removeItem(k):LS.setItem(k,v)}catch{}};
 let fbMod=null;
 async function fbLoad(){if(fbMod)return fbMod;const [a,f]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-firestore.js`)]);
   const app=a.initializeApp(FB_CFG);let fs;try{fs=f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})})}catch{fs=f.getFirestore(app)}
@@ -1171,8 +1175,8 @@ const timer=setTimeout(()=>{if(!loaded)$('#sub').textContent='Still connecting t
 }
 </script>
 <script>
-const BUILD='202612281822';
-(function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(e){}busy=false}
+const BUILD='202612290955';
+(function(){let busy=false;async function chk(){if(busy)return;busy=true;try{const t=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]>BUILD&&sessionStorage.getItem('hc_upd')!==m[1]){sessionStorage.setItem('hc_upd',m[1]);location.replace(location.pathname+'?v='+m[1]+(new URLSearchParams(location.search).has('demo')?'&demo':'')+location.hash)}}catch(e){}busy=false}
 addEventListener('load',chk);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
 </body>
